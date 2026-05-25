@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MiMo Apps — Powered by MiMo v2.5 Pro</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#050510;color:#e0e0e0;min-height:100vh;overflow-x:hidden}
+.hero{padding:80px 24px 60px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(ellipse at center,rgba(102,126,234,.08) 0%,transparent 70%);animation:pulse 8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}}
+.badge{display:inline-block;padding:6px 16px;background:rgba(102,126,234,.15);border:1px solid rgba(102,126,234,.3);border-radius:20px;font-size:13px;color:#667eea;letter-spacing:1px;margin-bottom:20px}
+h1{font-size:clamp(36px,6vw,56px);font-weight:800;line-height:1.1;margin-bottom:16px;background:linear-gradient(135deg,#fff 0%,#a0a0ff 50%,#667eea 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{font-size:18px;color:#666;max-width:600px;margin:0 auto 40px;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:24px;max-width:1100px;margin:0 auto;padding:0 24px 80px}
+.card{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:32px;position:relative;overflow:hidden;transition:all .3s ease;cursor:pointer}
+.card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.12);box-shadow:0 20px 40px rgba(0,0,0,.3)}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0}
+.card[data-id="cleanslate"]::before{background:linear-gradient(90deg,#667eea,#764ba2)}
+.card[data-id="nightowl"]::before{background:linear-gradient(90deg,#e94560,#0f3460)}
+.card[data-id="pitchforge"]::before{background:linear-gradient(90deg,#00d2ff,#3a7bd5)}
+.card[data-id="reporadar"]::before{background:linear-gradient(90deg,#f39c12,#e74c3c)}
+.card[data-id="invoiceflow"]::before{background:linear-gradient(90deg,#2ecc71,#27ae60)}
+.card-icon{font-size:32px;margin-bottom:12px}
+.card-name{font-size:22px;font-weight:700;margin-bottom:6px}
+.card-tagline{font-size:14px;color:#888;line-height:1.5;margin-bottom:16px}
+.features{list-style:none;margin-bottom:20px}
+.features li{font-size:13px;color:#aaa;padding:4px 0;padding-left:16px;position:relative}
+.features li::before{content:'→';position:absolute;left:0;color:#667eea}
+.card-actions{display:flex;gap:10px;margin-top:16px}
+.btn{padding:10px 20px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;transition:all .2s;border:none}
+.btn-primary{color:#fff}
+.btn-secondary{background:rgba(255,255,255,.05);color:#aaa;border:1px solid rgba(255,255,255,.1)}
+.btn-secondary:hover{background:rgba(255,255,255,.1);color:#fff}
+.card[data-id="cleanslate"] .btn-primary{background:linear-gradient(90deg,#667eea,#764ba2)}
+.card[data-id="nightowl"] .btn-primary{background:linear-gradient(90deg,#e94560,#0f3460)}
+.card[data-id="pitchforge"] .btn-primary{background:linear-gradient(90deg,#00d2ff,#3a7bd5)}
+.card[data-id="reporadar"] .btn-primary{background:linear-gradient(90deg,#f39c12,#e74c3c)}
+.card[data-id="invoiceflow"] .btn-primary{background:linear-gradient(90deg,#2ecc71,#27ae60)}
+.chat-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;justify-content:center;align-items:center}
+.chat-overlay.active{display:flex}
+.chat-box{width:90%;max-width:500px;background:#0a0a1a;border:1px solid rgba(255,255,255,.1);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;max-height:80vh}
+.chat-header{padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;justify-content:space-between;align-items:center}
+.chat-header h3{font-size:16px}
+.chat-close{background:none;border:none;color:#888;font-size:20px;cursor:pointer;padding:4px 8px}
+.chat-close:hover{color:#fff}
+.chat-messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:85%;padding:12px 16px;border-radius:12px;font-size:14px;line-height:1.5}
+.msg-user{align-self:flex-end;background:rgba(102,126,234,.2);color:#e0e0e0}
+.msg-ai{align-self:flex-start;background:rgba(255,255,255,.05);color:#ccc}
+.chat-input-row{display:flex;gap:8px;padding:16px 20px;border-top:1px solid rgba(255,255,255,.06)}
+.chat-input{flex:1;padding:10px 14px;background:#111;border:1px solid #333;border-radius:8px;color:#e0e0e0;font-size:14px;font-family:inherit}
+.chat-input:focus{outline:none;border-color:#667eea}
+.chat-send{padding:10px 20px;background:linear-gradient(90deg,#667eea,#764ba2);color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer}
+.chat-send:hover{opacity:.9}
+.chat-send:disabled{opacity:.5}
+.footer{text-align:center;padding:40px 24px;border-top:1px solid rgba(255,255,255,.04)}
+.footer p{font-size:13px;color:#444}
+.tech-stack{display:flex;justify-content:center;gap:20px;margin-top:12px;flex-wrap:wrap}
+.tech{padding:4px 12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:6px;font-size:12px;color:#666}
+</style>
+</head><body>
+
+<div class="hero">
+  <div class="badge">🤖 POWERED BY MIMO V2.5 PRO</div>
+  <h1>AI Apps Built with<br>MiMo Intelligence</h1>
+  <p class="subtitle">Five production-ready applications leveraging MiMo v2.5 Pro for real-time AI inference. Fast, smart, and built to solve real problems.</p>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="chat-overlay" id="chatOverlay">
+  <div class="chat-box">
+    <div class="chat-header">
+      <h3 id="chatTitle">Chat</h3>
+      <button class="chat-close" onclick="closeChat()">×</button>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chatInput" placeholder="Ask about this project..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-send" id="chatSend" onclick="sendChat()">Send</button>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <p>Built with MiMo v2.5 Pro · Fast inference, smart apps</p>
+  <div class="tech-stack">
+    <span class="tech">Node.js</span>
+    <span class="tech">Express</span>
+    <span class="tech">MiMo v2.5 Pro API</span>
+    <span class="tech">OpenAI Compatible</span>
+  </div>
+</div>
+
+<script>
+const PROJECTS = [
+  {id:'cleanslate',name:'Cleanslate',icon:'🧹',tagline:'AI-powered subscription tracking that saves you hundreds every month. Paste your bank statement and let MiMo find every recurring charge.',color:'#667eea',gradient:'linear-gradient(135deg,#667eea,#764ba2)',repo:'https://github.com/mpwridd/cleanslate',app:null,features:['Auto-detect subscriptions from bank statements','Category intelligence & spend trends','Anomaly alerts (price hikes, unused subs)','One-click cancellation emails']},
+  {id:'nightowl',name:'NightOwl',icon:'🦉',tagline:'AI debugging companion for late-night coders. Paste an error, get the fix. Works across 40+ languages.',color:'#e94560',gradient:'linear-gradient(135deg,#e94560,#0f3460)',repo:'https://github.com/mpwridd/nightowl',app:null,features:['Paste error → instant fix with explanation','40+ language support','Session memory (correlates related errors)','Code explanation mode']},
+  {id:'pitchforge',name:'PitchForge',icon:'⚡',tagline:'Describe your startup idea and get a complete 12-slide investor pitch deck in 60 seconds.',color:'#00d2ff',gradient:'linear-gradient(135deg,#00d2ff,#3a7bd5)',repo:'https://github.com/mpwridd/pitchforge',app:null,features:['12-slide investor deck generation','Data visualization auto-creation','VC perspective critique mode','Chat-based iteration']},
+  {id:'reporadar',name:'RepoRadar',icon:'📡',tagline:'Paste your dependency manifest and get a full risk report — vulnerabilities, health scores, and actionable recommendations.',color:'#f39c12',gradient:'linear-gradient(135deg,#f39c12,#e74c3c)',repo:'https://github.com/mpwridd/reporadar',app:null,features:['Deep dependency tree scanning','Health scoring per package','Vulnerability detection & CVE alerts','Weekly changelog digest']},
+  {id:'invoiceflow',name:'InvoiceFlow',icon:'💰',tagline:'Smart invoice reconciliation for freelancers. Match invoices to payments, track receivables, and auto-draft follow-up emails.',color:'#2ecc71',gradient:'linear-gradient(135deg,#2ecc71,#27ae60)',repo:'https://github.com/mpwridd/invoiceflow',app:null,features:['Fuzzy invoice-to-payment matching','Aged receivables tracking','Auto-drafted follow-up emails','Cash flow forecast']}
+];
+
+const grid = document.getElementById('grid');
+PROJECTS.forEach(p => {
+  grid.innerHTML += `
+    <div class="card" data-id="${p.id}">
+      <div class="card-icon">${p.icon}</div>
+      <div class="card-name">${p.name}</div>
+      <div class="card-tagline">${p.tagline}</div>
+      <ul class="features">${p.features.map(f=>`<li>${f}</li>`).join('')}</ul>
+      <div class="card-actions">
+        <a href="${p.repo}" target="_blank" class="btn btn-secondary">📂 Source Code</a>
+        <button class="btn btn-primary" onclick="openChat('${p.id}')">💬 Ask MiMo</button>
+      </div>
+    </div>`;
+});
+
+let currentProject = null;
+
+function openChat(id) {
+  currentProject = id;
+  const p = PROJECTS.find(x=>x.id===id);
+  document.getElementById('chatTitle').textContent = `${p.icon} ${p.name} — Ask MiMo`;
+  document.getElementById('chatMessages').innerHTML = `<div class="msg msg-ai">Hi! I'm the ${p.name} assistant powered by MiMo v2.5 Pro. Ask me anything about ${p.name} — how it works, features, setup, or anything else!</div>`;
+  document.getElementById('chatOverlay').classList.add('active');
+  document.getElementById('chatInput').focus();
+}
+
+function closeChat() {
+  document.getElementById('chatOverlay').classList.remove('active');
+  currentProject = null;
+}
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  const messages = document.getElementById('chatMessages');
+  messages.innerHTML += `<div class="msg msg-user">${escHtml(msg)}</div>`;
+  messages.innerHTML += `<div class="msg msg-ai" id="typing">Thinking...</div>`;
+  messages.scrollTop = messages.scrollHeight;
+  try {
+    const r = await fetch('/api/chat', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,project:currentProject})});
+    const d = await r.json();
+    document.getElementById('typing').innerHTML = escHtml(d.reply || d.error);
+    document.getElementById('typing').removeAttribute('id');
+  } catch(e) {
+    document.getElementById('typing').textContent = 'Error: ' + e.message;
+    document.getElementById('typing').removeAttribute('id');
+  }
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+
+document.getElementById('chatOverlay').addEventListener('click', e => { if(e.target===e.currentTarget) closeChat(); });
+</script>
+</body></html>
